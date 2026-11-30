@@ -21,7 +21,16 @@
   var ICON = 'white', NAMED = false; try { ICON = localStorage.getItem('je-icon4') || 'white'; NAMED = localStorage.getItem('je-named') === '1'; } catch (e) {}
   function split(k) { var m = /^(?:(\w\w)-)?(white|dark)$/.exec(k || ''); return m && (!m[1] || LOGOS.some(function (l) { return l[0] === m[1]; })) ? [m[1] || '', m[2]] : ['', 'white']; }
   function key() { return ICON + (NAMED ? '-n' : ''); }
+  function upIcons() { try { return JSON.parse(localStorage.getItem('je-icon-up') || 'null'); } catch (e) { return null; } } // your own picture: {a:180, b:192, c:512} as data links
+  function useUp(u) {
+    var base = location.href.split('#')[0].split('?')[0], m = { name: 'Jagadamba Enterprises', short_name: 'Jagadamba', start_url: base + '?app=1', id: base + '?app=1', scope: base.replace(/[^\/]*$/, ''), display: 'standalone', background_color: '#ffffff', theme_color: '#ffffff', orientation: 'portrait', display_override: ['standalone', 'minimal-ui'],
+      icons: [{ src: u.b, sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: u.c, sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: u.c, sizes: '512x512', type: 'image/png', purpose: 'maskable' }] };
+    document.getElementById('lnkMan').href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(m));
+    document.getElementById('lnkApple').href = u.a; document.getElementById('lnkIcon').href = u.b;
+    var tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = '#ffffff';
+  }
   function useIcon(k) {
+    if (k === 'up') { var u = upIcons(); if (u) { ICON = 'up'; useUp(u); try { localStorage.setItem('je-icon4', 'up'); } catch (e) {} return; } k = 'white'; }
     var sp = split(k), x = ICONS.filter(function (i) { return i[0] === sp[1]; })[0]; ICON = (sp[0] ? sp[0] + '-' : '') + sp[1]; var f = key();
     document.getElementById('lnkMan').href = 'manifest-' + f + '.webmanifest';
     document.getElementById('lnkApple').href = 'icons/' + f + '-180.png';
@@ -33,7 +42,7 @@
 </script>
 <script>
   /* ====== PUT YOUR APP LINK HERE (the one ending in /exec), between the quotes ====== */
-  var APP_URL = 'https://script.google.com/macros/s/AKfycbzlULSLpZEK1gVfeTsX8H731lJqARJajLCyld0-ME1O91fzsH_1H6QRr0sxh0BA9OQ/exec';
+  var APP_URL = 'PASTE_YOUR_APP_LINK_HERE';
   /* ================================================================================= */
 
   // opened from the home-screen icon -> go straight to the app
@@ -80,6 +89,16 @@
   .grid button.on img{box-shadow:0 0 0 3px #f2a516;transform:scale(1.06)}
   .grid button.on{color:#fff}
   .go .pick{display:none}
+  .grid.g3{grid-template-columns:repeat(3,minmax(0,92px));gap:14px 16px}
+  .grid .upt img{object-fit:cover;background:#16222b}.grid .upt .plus{width:100%;max-width:92px;aspect-ratio:1;border-radius:18px;display:grid;place-items:center;font-size:34px;color:#f2a516;box-shadow:inset 0 0 0 2px rgba(242,165,22,.5);background:#16222b}
+  .grid .upt.on .plus{box-shadow:0 0 0 3px #f2a516}
+  .crop{position:fixed;inset:0;z-index:50;background:rgba(8,12,16,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+  .crop[hidden]{display:none}.crop b{color:#ffe3a3;font-size:16px}.crop small{color:#c9d3dc;font-size:13px;max-width:300px;text-align:center}
+  .cbox{width:280px;height:280px;border-radius:62px;overflow:hidden;position:relative;background:#fff;touch-action:none;box-shadow:0 0 0 2px #f2a516,0 10px 30px rgba(0,0,0,.5);cursor:grab}
+  .cbox img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;pointer-events:none;max-width:none}
+  .cbg{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:280px}.cbg[hidden]{display:none}.cbg button{width:28px;height:28px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}.cbg button.on{box-shadow:0 0 0 2px #16222b,0 0 0 4px #f2a516}
+  .crow{display:flex;align-items:center;gap:10px;width:280px;color:#c9d3dc;font-size:20px}.crow input{flex:1;accent-color:#f2a516}
+  .cbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:280px}.cbtn button{height:46px;border-radius:12px;border:0;font:700 16px system-ui,sans-serif}.cbtn .no{background:#2a3a47;color:#fff}.cbtn .ok{background:#f2a516;color:#16222b}
   .warn{background:#5b2a26;color:#ffd9d3;border-radius:10px;padding:12px 14px;max-width:420px;font-size:14px}
 </style>
 </head>
@@ -97,6 +116,8 @@
     <p>Then open it from the new <b>JE</b> icon — it goes straight to the app.</p>
   </div>
 </main>
+<div class="crop" id="crop" hidden><b>Set your picture</b><small>Drag to move · slide to zoom. The phone rounds the corners like this.</small><div class="cbox" id="cbox"><img id="cimg" alt=""></div><div class="crow">−<input type="range" id="czm" min="1" max="4" step="0.01" value="1">＋</div><div class="cbg" id="cbg" hidden></div><div class="cbtn"><button type="button" class="no" id="cno">Cancel</button><button type="button" class="ok" id="cok">Use picture</button></div></div>
+<input type="file" id="upf" accept="image/*" hidden>
 <iframe id="appf" title="Jagadamba Enterprises" allow="camera; clipboard-read; clipboard-write; fullscreen; web-share" referrerpolicy="no-referrer-when-downgrade"></iframe>
 <script>
   if (document.documentElement.classList.contains('app')) {
@@ -121,15 +142,43 @@
   (function () {
     var g = document.getElementById('grid'), big = document.getElementById('bigLogo');
     function paint() {
-      var sp = split(ICON), pre = sp[0] ? sp[0] + '-' : ''; document.getElementById('lgSel').value = sp[0];
-      [].forEach.call(g.children, function (b) { var k = b.getAttribute('data-bg'); b.classList.toggle('on', k === sp[1]); b.querySelector('img').src = 'icons/' + pre + k + (NAMED ? '-n' : '') + '-192.png'; });
+      var UP = ICON === 'up', u = upIcons(), sp = split(UP ? (localStorage.getItem('je-icon-last') || 'white') : ICON), pre = sp[0] ? sp[0] + '-' : ''; document.getElementById('lgSel').value = sp[0];
+      ut.classList.toggle('on', UP); ut.innerHTML = (u ? '<img alt="" src="' + u.b + '">' : '<span class="plus">＋</span>') + (UP ? 'Tap to change' : u ? 'Your picture' : 'Upload picture');
+      [].forEach.call(g.children, function (b) { var k = b.getAttribute('data-bg'); if (!k) return; b.classList.toggle('on', !UP && k === sp[1]); b.querySelector('img').src = 'icons/' + pre + k + (NAMED ? '-n' : '') + '-192.png'; });
       [].forEach.call(document.querySelectorAll('[data-named]'), function (b) { b.classList.toggle('on', (b.getAttribute('data-named') === '1') === NAMED); });
-      big.src = 'icons/' + key() + '-512.png';
+      big.src = UP && u ? u.c : 'icons/' + key() + '-512.png';
     }
     var sel = document.getElementById('lgSel');
     LOGOS.forEach(function (l) { var o = document.createElement('option'); o.value = l[0]; o.textContent = l[1]; sel.appendChild(o); });
-    sel.onchange = function () { useIcon((sel.value ? sel.value + '-' : '') + split(ICON)[1]); paint(); };
-    ICONS.forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-bg', x[0]); b.innerHTML = '<img alt="">' + x[1]; b.onclick = function () { var lg = split(ICON)[0]; useIcon((lg ? lg + '-' : '') + x[0]); paint(); }; g.appendChild(b); });
+    function last() { return split(ICON === 'up' ? (localStorage.getItem('je-icon-last') || 'white') : ICON); }
+    function keep() { if (ICON !== 'up') try { localStorage.setItem('je-icon-last', ICON); } catch (e) {} }
+    sel.onchange = function () { useIcon((sel.value ? sel.value + '-' : '') + last()[1]); keep(); paint(); };
+    ICONS.forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-bg', x[0]); b.innerHTML = '<img alt="">' + x[1]; b.onclick = function () { var lg = last()[0]; useIcon((lg ? lg + '-' : '') + x[0]); keep(); paint(); }; g.appendChild(b); });
+    /* your own picture (e.g. the god's photo): cropped to the icon square and made in every icon size */
+    var ut = document.createElement('button'); ut.type = 'button'; ut.className = 'upt'; g.appendChild(ut); g.classList.add('g3');
+    var upf = document.getElementById('upf'), crop = document.getElementById('crop'), cb = document.getElementById('cbox'), ci = document.getElementById('cimg'), zm = document.getElementById('czm'), C = {};
+    ut.onclick = function () { if (upIcons() && ICON !== 'up') { keep(); useIcon('up'); paint(); return; } upf.value = ''; upf.click(); }; // first tap uses the saved picture, tap again to pick a new one
+    ut.oncontextmenu = function (e) { e.preventDefault(); upf.value = ''; upf.click(); };
+    var BG = [['#ffffff', 'White'], ['#fbf6ec', 'Cream'], ['#f2a516', 'Gold'], ['#e2753a', 'Saffron'], ['#7a1f1f', 'Maroon'], ['#14532d', 'Green'], ['#16222b', 'Navy'], ['#0b0f14', 'Black']], bgc = '#ffffff', cbg = document.getElementById('cbg');
+    cbg.onclick = function (e) { var b = e.target.closest('[data-bg2]'); if (!b) return; bgc = b.getAttribute('data-bg2'); cb.style.background = bgc; [].forEach.call(cbg.children, function (x) { x.classList.toggle('on', x === b); }); }; // a see-through picture: the colour behind it (phones need a solid icon)
+    upf.onchange = function () { var fl = upf.files && upf.files[0]; if (!fl) return; var clr = /png|webp|gif|svg/i.test(fl.type || ''); bgc = '#ffffff'; cb.style.background = '#fff'; cbg.hidden = !clr; cbg.innerHTML = BG.map(function (c, i) { return '<button type="button" data-bg2="' + c[0] + '" title="' + c[1] + '" aria-label="' + c[1] + '" class="' + (i ? '' : 'on') + '" style="background:' + c[0] + '"></button>'; }).join(''); var r = new FileReader(); r.onload = function () { ci.onload = function () { var B = cb.clientWidth; C = { w: ci.naturalWidth, h: ci.naturalHeight, base: B / Math.min(ci.naturalWidth, ci.naturalHeight), z: 1 }; C.x = (B - C.w * C.base) / 2; C.y = (B - C.h * C.base) / 2; zm.value = 1; draw(); }; ci.src = r.result; crop.hidden = false; }; r.readAsDataURL(fl); };
+    function clamp() { var B = cb.clientWidth, s = C.base * C.z; C.x = Math.min(0, Math.max(B - C.w * s, C.x)); C.y = Math.min(0, Math.max(B - C.h * s, C.y)); }
+    function draw() { clamp(); ci.style.transform = 'translate(' + C.x + 'px,' + C.y + 'px) scale(' + (C.base * C.z) + ')'; }
+    zm.oninput = function () { var B = cb.clientWidth, s0 = C.base * C.z, cx = (B / 2 - C.x) / s0, cy = (B / 2 - C.y) / s0; C.z = +zm.value; var s1 = C.base * C.z; C.x = B / 2 - cx * s1; C.y = B / 2 - cy * s1; draw(); }; // zoom on the middle
+    var P = {}; cb.onpointerdown = function (e) { cb.setPointerCapture(e.pointerId); P[e.pointerId] = [e.clientX, e.clientY]; };
+    cb.onpointermove = function (e) { var p = P[e.pointerId]; if (!p) return; var ids = Object.keys(P);
+      if (ids.length === 2) { var o = P[ids[0] == e.pointerId ? ids[1] : ids[0]], d0 = Math.hypot(p[0] - o[0], p[1] - o[1]), d1 = Math.hypot(e.clientX - o[0], e.clientY - o[1]); if (d0 > 10) { zm.value = Math.min(4, Math.max(1, C.z * d1 / d0)); zm.oninput(); } } // two fingers: pinch to zoom
+      else { C.x += e.clientX - p[0]; C.y += e.clientY - p[1]; draw(); }
+      P[e.pointerId] = [e.clientX, e.clientY]; };
+    cb.onpointerup = cb.onpointercancel = function (e) { delete P[e.pointerId]; };
+    document.getElementById('cno').onclick = function () { crop.hidden = true; };
+    document.getElementById('cok').onclick = function () {
+      var B = cb.clientWidth, s = C.base * C.z, sx = -C.x / s, sy = -C.y / s, sw = B / s;
+      function make(n) { var c = document.createElement('canvas'); c.width = c.height = n; var x = c.getContext('2d'); x.fillStyle = bgc; x.fillRect(0, 0, n, n); x.imageSmoothingQuality = 'high'; x.drawImage(ci, sx, sy, sw, sw, 0, 0, n, n); return c.toDataURL('image/png'); }
+      var u = { a: make(180), b: make(192), c: make(512) };
+      try { localStorage.setItem('je-icon-up', JSON.stringify(u)); } catch (e) { u.c = u.b; try { localStorage.setItem('je-icon-up', JSON.stringify(u)); } catch (x) { alert('This picture is too big to keep - try a smaller one.'); return; } }
+      keep(); useIcon('up'); crop.hidden = true; paint();
+    };
     [].forEach.call(document.querySelectorAll('[data-named]'), function (b) { b.onclick = function () { NAMED = b.getAttribute('data-named') === '1'; useIcon(ICON); paint(); }; });
     paint();
   })();
