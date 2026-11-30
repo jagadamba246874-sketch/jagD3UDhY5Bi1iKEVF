@@ -33,7 +33,7 @@
 </script>
 <script>
   /* ====== PUT YOUR APP LINK HERE (the one ending in /exec), between the quotes ====== */
-  var APP_URL = 'https://script.google.com/macros/s/AKfycbzlULSLpZEK1gVfeTsX8H731lJqARJajLCyld0-ME1O91fzsH_1H6QRr0sxh0BA9OQ/exec';
+  var APP_URL = 'PASTE_YOUR_APP_LINK_HERE';
   /* ================================================================================= */
 
   // opened from the home-screen icon -> go straight to the app
@@ -111,7 +111,7 @@
     window.addEventListener('message', function (e) {
       if (!e) return;
       if (e.data && typeof e.data === 'object' && 'jeCfg' in e.data) { try { if (e.data.jeCfg) localStorage.setItem('je-loader-cfg', String(e.data.jeCfg)); else localStorage.removeItem('je-loader-cfg'); } catch (x) {} return; } // the look from Settings › Loading screen, for the next opening
-      if (e.data === 'je-sab?' && e.source) { try { e.source.postMessage({ jeSab: sab() }, '*'); } catch (x) {} return; }
+      if (e.data === 'je-sab?' && e.source) { try { e.source.postMessage({ jeSab: sab(), jeL: 'v4', jeH: f.style.height, jeIH: window.innerHeight, jeSA: !!(window.navigator.standalone || matchMedia('(display-mode: standalone)').matches) }, '*'); } catch (x) {} return; }
       if (e.data === 'je-ready') L('ready');
       else if (e.data === 'je-pin') L('dismiss');
     });
