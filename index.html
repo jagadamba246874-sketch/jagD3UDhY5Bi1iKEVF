@@ -176,7 +176,7 @@
       if (!e) return;
       if (e.data && typeof e.data === 'object' && (e.data.jeGet || e.data.jeSet) && /\.googleusercontent\.com$/.test(e.origin || '')) {
         if (e.data.jeSet) { KV.put(e.data.jeSet).catch(function () {}); return; }
-        var src = e.source, send = function (o) { try { src.postMessage({ jeAll: o }, '*'); } catch (x) {} };
+        var src = e.source, send = function (o) { try { src.postMessage({ jeAll: o, jeT0: Math.round(performance.timeOrigin || 0) }, '*'); } catch (x) {} }; // jeT0: when the icon was tapped, for the app's opening times
         KV.all().then(send, function () { send({}); }); return;
       }
         if (e.data === 'je-sab?' && e.source) { try { e.source.postMessage({ jeSab: sab(), jeL: 'v5', jeH: f.style.height, jeIH: window.innerHeight, jeSA: !!(window.navigator.standalone || matchMedia('(display-mode: standalone)').matches) }, '*'); } catch (x) {} return; }
