@@ -58,7 +58,12 @@
     // the opening screen: the same one the app shows (JE mark, JAGADAMBA / ENTERPRISES, three hopping nuts), drawn on the very first frame — one screen, never two
     var JDK = false; try { JDK = localStorage.getItem('je-mode') === 'dark'; } catch (e) {}
     document.documentElement.style.background = JDK ? '#121920' : '#f4f1e8';
-    document.write('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link id="jfont" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@600;700&display=swap">');
+    // start talking to Google at once: its server, the app's own frame host (remembered from last time) and the fonts — before anything else on this page
+    var JHOST = ''; try { JHOST = localStorage.getItem('je-host') || ''; } catch (e) {}
+    document.write('<link rel="preconnect" href="https://script.google.com"><link rel="dns-prefetch" href="https://script.google.com">' + (/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(JHOST) ? '<link rel="preconnect" href="' + JHOST + '" crossorigin>' : '') +
+      '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
+      // the name's font no longer holds up the page: it loads alongside, and the name fades in when it arrives (as before)
+      '<link id="jfont" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@600;700&display=swap" media="print" onload="this.media=\'all\'">');
   }
 </script>
 <style>
@@ -175,6 +180,7 @@
     window.addEventListener('message', function (e) {
       if (!e) return;
       if (e.data && typeof e.data === 'object' && (e.data.jeGet || e.data.jeSet) && /\.googleusercontent\.com$/.test(e.origin || '')) {
+        if (e.data.jeGet) try { localStorage.setItem('je-host', e.origin); } catch (x) {} // the app's frame host, to connect to it early next time
         if (e.data.jeSet) { KV.put(e.data.jeSet).catch(function () {}); return; }
         var src = e.source, send = function (o) { try { src.postMessage({ jeAll: o, jeT0: Math.round(performance.timeOrigin || 0) }, '*'); } catch (x) {} }; // jeT0: when the icon was tapped, for the app's opening times
         KV.all().then(send, function () { send({}); }); return;
