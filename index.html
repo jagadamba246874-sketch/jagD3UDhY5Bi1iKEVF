@@ -161,9 +161,24 @@
     fit(); window.addEventListener('resize', fit); window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
     var pr = document.createElement('div'); pr.style.cssText = 'position:fixed;bottom:0;height:0;padding-bottom:env(safe-area-inset-bottom);visibility:hidden'; document.body.appendChild(pr);
     function sab() { return Math.round(parseFloat(getComputedStyle(pr).paddingBottom) || 0); } // the home-bar strip: the app keeps its buttons above it
+    // the app's saved settings and data (dark mode, the item list…) are kept here: on the iPhone the app's own frame forgets them when it is closed
+    var KV = (function () {
+      var dbp = null;
+      function db() { return dbp || (dbp = new Promise(function (ok, no) { var r = indexedDB.open('je-store', 1); r.onupgradeneeded = function () { r.result.createObjectStore('kv'); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; })); }
+      return {
+        all: function () { return db().then(function (d) { return new Promise(function (ok) { var o = {}, c = d.transaction('kv').objectStore('kv').openCursor(); c.onsuccess = function () { var x = c.result; if (x) { o[x.key] = x.value; x.continue(); } else ok(o); }; c.onerror = function () { ok(o); }; }); }); },
+        put: function (m) { return db().then(function (d) { var st = d.transaction('kv', 'readwrite').objectStore('kv'); Object.keys(m).forEach(function (k) { if (m[k] === null) st.delete(k); else st.put(String(m[k]), k); }); }); }
+      };
+    })();
+    try { KV.all(); } catch (x) {} // open it now, so the app's first ask is answered at once
     // the app says when its first screen is drawn (je-ready) or when it asks for the PIN (je-pin)
     window.addEventListener('message', function (e) {
       if (!e) return;
+      if (e.data && typeof e.data === 'object' && (e.data.jeGet || e.data.jeSet) && /\.googleusercontent\.com$/.test(e.origin || '')) {
+        if (e.data.jeSet) { KV.put(e.data.jeSet).catch(function () {}); return; }
+        var src = e.source, send = function (o) { try { src.postMessage({ jeAll: o }, '*'); } catch (x) {} };
+        KV.all().then(send, function () { send({}); }); return;
+      }
         if (e.data === 'je-sab?' && e.source) { try { e.source.postMessage({ jeSab: sab(), jeL: 'v5', jeH: f.style.height, jeIH: window.innerHeight, jeSA: !!(window.navigator.standalone || matchMedia('(display-mode: standalone)').matches) }, '*'); } catch (x) {} return; }
       if (e.data && typeof e.data === 'object' && e.data.jeMode) { try { localStorage.setItem('je-mode', e.data.jeMode === 'dark' ? 'dark' : 'light'); } catch (x) {} return; } // light / dark for the next opening screen
       if (e.data === 'je-ready') L('ready');
